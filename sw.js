@@ -1,21 +1,10 @@
 // Release-specific, scope-specific and atomic offline shell.
 const CACHE_PREFIX = 'tarot-ashen-' + self.registration.scope + '-';
-const CACHE_NAME = CACHE_PREFIX + 'v35-1';
+const CACHE_NAME = CACHE_PREFIX + 'v36-1';
 const APP_SHELL = [
- './index.html','./assets/style.css','./assets/ashen-crown.css?v=35',
- './assets/ashen-crown.js?v=35','./assets/app.js?v=35',
- './assets/scenes/home.webp',
- './assets/scenes/library-a.webp',
- './assets/scenes/library-b.webp',
- './assets/scenes/readings-a.webp',
- './assets/scenes/readings-b.webp',
- './assets/scenes/analytics.webp',
- './assets/scenes/comparison-a.webp',
- './assets/scenes/comparison-b.webp',
- './assets/scenes/guide-a.webp',
- './assets/scenes/guide-b.webp',
- './assets/scenes/settings-a.webp',
- './assets/scenes/settings-b.webp',
+ './index.html','./assets/style.css','./assets/ashen-crown.css?v=36',
+ './assets/ashen-crown.js?v=36','./assets/app.js?v=36',
+ './assets/scenes-data.js',
  './vendor/hash-wasm-argon2.min.js','./manifest.webmanifest','./icon.svg',
  './assets/cards-majors.js','./assets/cards-wands.js','./assets/cards-cups.js',
  './assets/cards-swords.js','./assets/cards-pentacles.js'
