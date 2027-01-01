@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "tarot-archive-";
-const CACHE_NAME = `${CACHE_PREFIX}vault-v17`;
+const CACHE_NAME = `${CACHE_PREFIX}vault-v18`;
 const APP_SHELL = [
  "./index.html",
  "./assets/style.css",
