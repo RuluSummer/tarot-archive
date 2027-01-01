@@ -1,6 +1,7 @@
 'use strict';
 (() => {
  const rail = document.querySelector('.queen-rail');
+ if (window.SCENE_DATA) document.querySelectorAll('img[data-img]').forEach(img => { const d = SCENE_DATA[img.dataset.img]; if (d) img.src = d; });
  const toggle = document.getElementById('queen-motion-toggle');
  const nav = document.querySelector('.sidebar');
  const main = document.getElementById('main');
