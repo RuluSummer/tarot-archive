@@ -1,32 +1,26 @@
 {
-  "id": "./",
-  "name": "TAROT ARCHIVE",
-  "short_name": "TAROT",
-  "description": "タロットリーディングの記録・分析・比較。パスワードとRecovery Keyに対応した端末内暗号化ボルト。",
-  "lang": "ja",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#100e15",
-  "theme_color": "#17131d",
-  "categories": [
-    "lifestyle",
-    "productivity",
-    "education"
-  ],
-  "icons": [
-    {
-      "src": "./icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+ "id": "./",
+ "name": "TAROT ARCHIVE",
+ "short_name": "TAROT",
+ "description": "タロットリーディングの記録・分析・比較。パスワードとRecovery Keyに対応した端末内暗号化ボルト。",
+ "lang": "ja",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#100e15",
+ "theme_color": "#17131d",
+ "categories": [
+  "lifestyle",
+  "productivity",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "./icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
 }
