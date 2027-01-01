@@ -322,7 +322,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 
 </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="./vendor/hash-wasm-argon2.min.js"></script>
+<script src="./vendor/hash-wasm-argon2.min.js"></script><script src="./assets/cards-majors.js"></script><script src="./assets/cards-wands.js"></script><script src="./assets/cards-cups.js"></script><script src="./assets/cards-swords.js"></script><script src="./assets/cards-pentacles.js"></script>
 <script>
 "use strict";
 const STORAGE_KEY = "tarot_archive_local_v1";
@@ -454,6 +454,7 @@ function suitSymbol(suit,x,y,scale,color){
 }
 const CARD_IMAGES=new Set(["chariot", "cups-ace", "cups-eight", "cups-five", "cups-four", "cups-king", "cups-knight", "cups-nine", "cups-page", "cups-queen", "cups-seven", "cups-six", "cups-ten", "cups-three", "cups-two", "death", "devil", "emperor", "empress", "fool", "hanged-man", "hermit", "hierophant", "high-priestess", "judgement", "justice", "lovers", "magician", "moon", "pentacles-ace", "pentacles-eight", "pentacles-five", "pentacles-four", "pentacles-king", "pentacles-knight", "pentacles-nine", "pentacles-page", "pentacles-queen", "pentacles-seven", "pentacles-six", "pentacles-ten", "pentacles-three", "pentacles-two", "star", "strength", "sun", "swords-ace", "swords-eight", "swords-five", "swords-four", "swords-king", "swords-knight", "swords-nine", "swords-page", "swords-queen", "swords-seven", "swords-six", "swords-ten", "swords-three", "swords-two", "temperance", "tower", "wands-ace", "wands-eight", "wands-five", "wands-four", "wands-king", "wands-knight", "wands-nine", "wands-page", "wands-queen", "wands-seven", "wands-six", "wands-ten", "wands-three", "wands-two", "wheel", "world"]);
 function cardArt(c,cls=""){
+ if(window.CARD_DATA&&CARD_DATA[c.id])return `<img class="card-svg ${cls}" src="${CARD_DATA[c.id]}" alt="${esc(c.name)}のイラスト" loading="lazy">`;
  if(CARD_IMAGES.has(c.id))return `<img class="card-svg ${cls}" src="cards/${c.id}.webp" alt="${esc(c.name)}のイラスト" loading="lazy">`;
  const h=hashCode(c.id);
  const hues={"ワンド":18,"カップ":205,"ソード":255,"ペンタクル":42};
@@ -1793,7 +1794,7 @@ function bindViewEvents(){
  document.querySelectorAll("[data-select-reading]").forEach(el=>el.addEventListener("click",()=>{selectedReading=el.dataset.selectReading;render();}));
  document.querySelectorAll("[data-edit-reading]").forEach(el=>el.addEventListener("click",()=>openEditor(state.readings.find(r=>r.id===el.dataset.editReading))));
  document.querySelectorAll("[data-delete-reading]").forEach(el=>el.addEventListener("click",()=>deleteReading(el.dataset.deleteReading)));
- document.querySelectorAll("[data-zoom-card]").forEach(el=>el.addEventListener("click",()=>{const c=cardMap[el.dataset.zoomCard];const box=document.createElement("div");box.className="lightbox";box.innerHTML=CARD_IMAGES.has(c.id)?`<img src="cards/${c.id}.webp" alt="${esc(c.name)}のイラスト（拡大）">`:cardArt(c);box.addEventListener("click",()=>box.remove());document.body.appendChild(box);}));
+ document.querySelectorAll("[data-zoom-card]").forEach(el=>el.addEventListener("click",()=>{const c=cardMap[el.dataset.zoomCard];const box=document.createElement("div");box.className="lightbox";box.innerHTML=(window.CARD_DATA&&CARD_DATA[c.id])?`<img src="${CARD_DATA[c.id]}" alt="${esc(c.name)}のイラスト（拡大）">`:CARD_IMAGES.has(c.id)?`<img src="cards/${c.id}.webp" alt="${esc(c.name)}のイラスト（拡大）">`:cardArt(c);box.addEventListener("click",()=>box.remove());document.body.appendChild(box);}));
  document.querySelectorAll("[data-jump-card]").forEach(el=>el.addEventListener("click",()=>{selectedCard=el.dataset.jumpCard;setView("library");}));
  document.querySelectorAll("[data-compare-add]").forEach(el=>el.addEventListener("click",()=>{const id=el.dataset.compareAdd;if(!selectedCompareIds.includes(id)&&selectedCompareIds.length<3)selectedCompareIds.push(id);setView("comparison");}));
  bindCompareChecks();
