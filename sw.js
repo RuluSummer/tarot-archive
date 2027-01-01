@@ -1,13 +1,13 @@
 // Release-specific, scope-specific and atomic offline shell.
 const CACHE_PREFIX = 'tarot-ashen-' + self.registration.scope + '-';
-const CACHE_NAME = CACHE_PREFIX + 'v36-1';
+const CACHE_NAME = CACHE_PREFIX + 'v39-1';
 const APP_SHELL = [
- './index.html','./assets/style.css','./assets/ashen-crown.css?v=36',
- './assets/ashen-crown.js?v=36','./assets/app.js?v=36',
- './assets/scenes-data.js',
+ './index.html','./assets/css/style.css','./assets/css/ashen-crown.css?v=39',
+ './assets/js/ashen-crown.js?v=39','./assets/js/app.js?v=39',
+ './assets/js/scenes-data.js',
  './vendor/hash-wasm-argon2.min.js','./manifest.webmanifest','./icon.svg',
- './assets/cards-majors.js','./assets/cards-wands.js','./assets/cards-cups.js',
- './assets/cards-swords.js','./assets/cards-pentacles.js'
+ './assets/js/cards-majors.js','./assets/js/cards-wands.js','./assets/js/cards-cups.js',
+ './assets/js/cards-swords.js','./assets/js/cards-pentacles.js','./assets/js/cards-alt1.js','./assets/js/cards-alt2.js','./assets/js/cards-alt3.js','./assets/js/cards-alt4.js'
 ];
 const root = self.registration.scope;
 const entry = new URL('./index.html', root).href;
