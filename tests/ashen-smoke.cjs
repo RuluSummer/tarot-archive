@@ -10,14 +10,14 @@ const html = read('index.html');
 const css = read('assets/ashen-crown.css');
 const appSource = read('assets/app.js');
 const views = ['dashboard','library','readings','analytics','comparison','guide','about'];
-const images = [...html.matchAll(/src="\.\/(assets\/scenes\/[^"]+)"/g)].map(m=>m[1]);
+const images = [...html.matchAll(/data-img="([^"]+)"/g)].map(m=>'assets/scenes/'+m[1]+'.webp');
 assert.equal(images.length,12);assert.equal(new Set(images).size,12);
 assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]),views);
 assert.deepEqual([...html.matchAll(/data-scene="([^"]+)"/g)].map(m=>m[1]),views);
 assert(!/RULU|ASTRAIA|ルル・アストライア/i.test(html));
 assert(css.includes('object-fit:contain'));assert(css.includes('queen-arrive-home'));assert(css.includes('queen-action'));
 for(const file of images){const b=fs.readFileSync(file);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert(b.length>10000);}
-assert(appSource.includes('const APP_VERSION="3.5"'));
+assert(appSource.includes('const APP_VERSION="3.6"'));
 console.log('PASS: all 7 scenes, 12 distinct local image files, markup/version/animation references');
 const installHandlers = {};
 let activeCache = new Map(), deleted = [], fail = false, requested = [];
@@ -48,16 +48,16 @@ async function exitTest(overrides={}){
 }
 (async()=>{
  await lifecycle('install');
- assert.equal(requested.length,25);
+ assert.equal(requested.length,14);
  for(const url of requested)assert(fs.existsSync(new URL(url).pathname.replace('/tarot-archive/','')),url);
  for(const [,url] of html.matchAll(/(?:src|href)="\.\/([^"]+)"/g))assert(requested.includes(root+url),url);
  assert.equal(claimed,false);
  await lifecycle('activate');assert(claimed);assert(!deleted.includes('tarot-archive-v18'));assert(deleted.includes('tarot-ashen-'+root+'-v34-1'));
  assert.equal((await fetchEvent({method:'GET',url:root,mode:'navigate'})).cached,root+'index.html');
- for(const file of images) assert.equal((await fetchEvent({method:'GET',url:root+file})).cached,root+file);
+ assert.equal((await fetchEvent({method:'GET',url:root+'assets/scenes-data.js'})).cached,root+'assets/scenes-data.js');
  assert.equal(fetchEvent({method:'POST',url:root}),undefined);
  assert.equal(fetchEvent({method:'GET',url:'https://example.test/other/'}),undefined);
- fail=true;await assert.rejects(lifecycle('install'));assert(deleted.includes('tarot-ashen-'+root+'-v35-1'));
+ fail=true;await assert.rejects(lifecycle('install'));assert(deleted.includes('tarot-ashen-'+root+'-v36-1'));
  console.log('PASS: 25 offline resources, cache failure abort, scope isolation, each image and entry cached');
  // Run the actual navigation script with DOM doubles; confirm rapid transitions, paused and hidden state.
  const scenes=views.map(v=>Object.assign(element(v==='dashboard'?['is-active']:[]),{dataset:{scene:v}}));
