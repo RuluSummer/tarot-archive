@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>TAROT ARCHIVE · v3.4 Ashen Crown</title>
+<title>TAROT ARCHIVE · v3.5 Ashen Crown</title>
 <link rel="stylesheet" href="./assets/style.css">
-<link rel="stylesheet" href="./assets/ashen-crown.css">
+<link rel="stylesheet" href="./assets/ashen-crown.css?v=35">
 </head>
 <body>
 <div class="app">
@@ -26,13 +26,14 @@
   <button class="btn small" id="csv-btn">CSV出力</button>
   <button class="btn small" id="export-btn">バックアップ</button>
   <button class="btn small" id="import-btn">読み込む</button>
+  <button class="btn small danger" id="exit-app-btn" type="button" disabled>退出</button>
   <input type="file" id="import-file" accept="application/json,.json" class="hidden">
  </div>
 </header>
 <div class="layout">
  <aside class="sidebar">
   <div class="nav-label">ARCHIVE</div>
-  <button class="nav-btn active" data-view="dashboard" aria-label="ダッシュボード"><span class="nav-icon">⌂</span><span class="nav-text nav-text-full">ダッシュボード</span><span class="nav-text nav-text-short">ホーム</span></button>
+  <button class="nav-btn active" data-view="dashboard" aria-label="ホーム"><span class="nav-icon">⌂</span><span class="nav-text nav-text-full">ホーム</span><span class="nav-text nav-text-short">ホーム</span></button>
   <button class="nav-btn" data-view="library" aria-label="カードライブラリ"><span class="nav-icon">✧</span><span class="nav-text nav-text-full">カードライブラリ</span><span class="nav-text nav-text-short">カード</span></button>
   <button class="nav-btn" data-view="readings" aria-label="リーディング記録"><span class="nav-icon">▤</span><span class="nav-text nav-text-full">リーディング記録</span><span class="nav-text nav-text-short">記録</span></button>
   <button class="nav-btn" data-view="analytics" aria-label="分析"><span class="nav-icon">▥</span><span class="nav-text nav-text-full">分析</span><span class="nav-text nav-text-short">分析</span></button>
@@ -44,15 +45,46 @@
  </aside>
  <main id="main"></main>
  <aside class="queen-rail" aria-label="灰冠の女王">
-  <div class="queen-frame">
-   <div class="queen-halo" aria-hidden="true"></div>
-   <div class="queen-portrait"><img src="./assets/ashen-queen.webp" width="768" height="1152" alt="灰銀の王冠と黒い礼装をまとったルル・アストライア" decoding="async"></div>
-   <div class="queen-caption"><span class="queen-epithet">灰冠の女王</span><strong>RULU<br>ASTRAIA</strong></div>
-  </div>
+  <div class="queen-frame"><div class="queen-stage">
+   <div class="queen-scene is-active" data-scene="dashboard" aria-hidden="false">
+    <img class="queen-art" src="./assets/scenes/home.webp" width="512" height="768" alt="王冠と黒い礼装をまとった人物の全身" decoding="async">
+   </div>
+   <div class="queen-scene" data-scene="library" aria-hidden="true">
+    <img class="queen-art" src="./assets/scenes/library-a.webp" width="512" height="768" alt="椅子に座り、テーブルのカードを並べ直す" decoding="async">
+    <img class="queen-art queen-keyframe" src="./assets/scenes/library-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+   </div>
+   <div class="queen-scene" data-scene="readings" aria-hidden="true">
+    <img class="queen-art" src="./assets/scenes/readings-a.webp" width="512" height="768" alt="椅子に座り、カードを引いて占う" decoding="async">
+    <img class="queen-art queen-keyframe" src="./assets/scenes/readings-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+   </div>
+   <div class="queen-scene" data-scene="analytics" aria-hidden="true">
+    <img class="queen-art" src="./assets/scenes/analytics.webp" width="512" height="768" alt="記録を読み返す" decoding="async">
+   </div>
+   <div class="queen-scene" data-scene="comparison" aria-hidden="true">
+    <img class="queen-art" src="./assets/scenes/comparison-a.webp" width="512" height="768" alt="二枚のカードを交互に見比べる" decoding="async">
+    <img class="queen-art queen-keyframe" src="./assets/scenes/comparison-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+   </div>
+   <div class="queen-scene" data-scene="guide" aria-hidden="true">
+    <img class="queen-art" src="./assets/scenes/guide-a.webp" width="512" height="768" alt="本を読み、ページをめくる" decoding="async">
+    <img class="queen-art queen-keyframe" src="./assets/scenes/guide-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+   </div>
+   <div class="queen-scene" data-scene="about" aria-hidden="true">
+    <img class="queen-art" src="./assets/scenes/settings-a.webp" width="512" height="768" alt="椅子に座り直し、姿勢を整える" decoding="async">
+    <img class="queen-art queen-keyframe" src="./assets/scenes/settings-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+   </div>
+  </div></div>
   <button class="queen-motion-toggle" id="queen-motion-toggle" type="button" aria-pressed="true">演出を停止</button>
  </aside>
 </div>
 </div>
+<section id="exit-screen" class="exit-screen" hidden aria-labelledby="exit-heading">
+ <div class="exit-card">
+  <h1 id="exit-heading" tabindex="-1">退出</h1>
+  <p>アプリを閉じる準備ができました。</p>
+  <p class="muted">この画面が残っている場合は、ブラウザのタブまたはアプリのウィンドウを手動で閉じてください。</p>
+  <button class="btn gold" id="restart-app-btn" type="button">アーカイブを開き直す</button>
+ </div>
+</section>
 <div class="toast" id="toast"></div>
 <script src="./vendor/hash-wasm-argon2.min.js"></script>
 <script src="./assets/cards-majors.js"></script>
@@ -60,7 +92,7 @@
 <script src="./assets/cards-cups.js"></script>
 <script src="./assets/cards-swords.js"></script>
 <script src="./assets/cards-pentacles.js"></script>
-<script src="./assets/app.js?v=34"></script>
-<script src="./assets/ashen-crown.js"></script>
+<script src="./assets/app.js?v=35"></script>
+<script src="./assets/ashen-crown.js?v=35"></script>
 </body>
 </html>

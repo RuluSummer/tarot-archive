@@ -105,8 +105,9 @@ function cardReadingText(c){
  return `${suitReading[c.suit]||""}${rankReading[c.rank]||""}正位置ではこの流れが素直に働き、逆位置では滞り・過剰・内向きの形で現れやすい。`;
 }
 
-const APP_VERSION="3.4";
+const APP_VERSION="3.5";
 const CHANGELOG=[
+ ["3.5","2027-01-01","画面別のキャラクター演出、カメラズーム、保存確認付き退出"],
  ["3.4","2027-01-01","灰冠の女王のアニメーション付き立ち絵、レスポンシブUI、オフライン更新の改善"],
  ["3.3","2027-01-01","UIの作り込み：星空背景、装飾コーナー、見出しの飾り罫、ホバーと画面遷移の演出"],
  ["3.2","2027-01-01","UIをダークゴシック調に刷新（黒基調・金と銀の装飾枠・ワインレッド）"],
@@ -184,6 +185,7 @@ const DB_NAME="tarot_archive_db",DB_VERSION=1,DB_STORE="archive";
 const VAULT_FORMAT=3,VAULT_KDF_ITERATIONS=600000;
 const ARGON2_PARAMS={memoryKiB:65536,iterations:3,parallelism:1,hashLength:32};
 let dbHandle=null,storageMode="初期化中",saveChain=Promise.resolve(),saveError="";
+let lastSaveFailed=false,exitBusy=false,exitOperations=0;
 let storageBlocked=false,pendingSaves=0,lastSaveTimestamp=0,plaintextResidueWarning=false;
 let vaultEnabled=false,vaultUnlocked=false,vaultMeta=null,vaultKey=null,vaultEncryptedRecord=null;
 let recoveryPendingCode=null,autoLockTimer=null,lastVaultActivity=Date.now();
@@ -500,9 +502,9 @@ function saveState(){
   if(!storageMode.includes("localStorage"))storageMode="localStorage（互換モード）";
   return "fallback";
  });
- const settled=task.finally(()=>{
+ const settled=task.then(result=>{lastSaveFailed=false;return result;},err=>{lastSaveFailed=true;throw err;}).finally(()=>{
   pendingSaves=Math.max(0,pendingSaves-1);
-  if(pendingSaves===0)updateSaveIndicator(saveError?"保存要確認":vaultEnabled?"暗号化保存済み":dbHandle?"保存済み":"予備保存済み");
+  if(pendingSaves===0)updateSaveIndicator(lastSaveFailed||saveError?"保存要確認":vaultEnabled?"暗号化保存済み":dbHandle?"保存済み":"予備保存済み");
  });
  saveChain=settled.catch(()=>{});
  return settled;
@@ -733,13 +735,13 @@ function renderVaultLocked(message=""){
  </div>`;
  document.getElementById("vault-unlock-password-form").addEventListener("submit",async e=>{
   e.preventDefault();const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="解除中…";
-  try{await unlockVaultWithPassword(document.getElementById("vault-unlock-password").value);}
+  try{await trackExitOperation(()=>unlockVaultWithPassword(document.getElementById("vault-unlock-password").value));}
   catch(err){renderVaultLocked("解除できませんでした。パスワードが違うか、暗号化データが破損しています。");}
   finally{button.disabled=false;}
  });
  document.getElementById("vault-unlock-recovery-form").addEventListener("submit",async e=>{
   e.preventDefault();const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="復旧中…";
-  try{await unlockVaultWithRecovery(document.getElementById("vault-unlock-recovery").value);}
+  try{await trackExitOperation(()=>unlockVaultWithRecovery(document.getElementById("vault-unlock-recovery").value));}
   catch(err){renderVaultLocked("復旧できませんでした。Recovery Keyが違うか、暗号化データが破損しています。");}
   finally{button.disabled=false;}
  });
@@ -787,6 +789,10 @@ function renderRecoveryReveal(contextLabel){
  });
 }
 async function lockVault(automatic=false){
+ if(exitOperations>0){if(automatic&&vaultUnlocked){clearTimeout(autoLockTimer);autoLockTimer=setTimeout(()=>lockVault(true),AUTO_LOCK_MS);}else toast("処理中です。完了後にロックしてください。");return;}
+ return trackExitOperation(()=>performVaultLock(automatic));
+}
+async function performVaultLock(automatic=false){
  if(!vaultEnabled||!vaultUnlocked)return;
  const hasOpenEditor=!!document.getElementById("reading-form");
  if(hasOpenEditor){
@@ -811,7 +817,7 @@ function startVaultAutoLock(){
  autoLockTimer=setTimeout(()=>lockVault(true),AUTO_LOCK_MS);
 }
 function noteVaultActivity(){
- if(!vaultEnabled||!vaultUnlocked)return;
+ if(exitBusy||!vaultEnabled||!vaultUnlocked)return;
  lastVaultActivity=Date.now();clearTimeout(autoLockTimer);
  autoLockTimer=setTimeout(()=>lockVault(true),AUTO_LOCK_MS);
 }
@@ -985,11 +991,11 @@ function renderEncryptedBackupImportUnlock(parsed){
  const showError=()=>{error.style.display="block";};
  document.getElementById("vault-import-password-form").addEventListener("submit",async e=>{
   e.preventDefault();showError();
-  await unlockImportedVault(parsed,"password",document.getElementById("vault-import-password").value);
+  await trackExitOperation(()=>unlockImportedVault(parsed,"password",document.getElementById("vault-import-password").value));
  });
  document.getElementById("vault-import-recovery-form").addEventListener("submit",async e=>{
   e.preventDefault();showError();
-  await unlockImportedVault(parsed,"recovery",document.getElementById("vault-import-recovery").value);
+  await trackExitOperation(()=>unlockImportedVault(parsed,"recovery",document.getElementById("vault-import-recovery").value));
  });
  document.getElementById("vault-import-cancel").addEventListener("click",()=>{
   if(vaultUnlocked){restoreSidebar();setVaultHeader(false);render();}
@@ -1506,11 +1512,11 @@ function bindViewEvents(){
  const persist=document.getElementById("persist-storage-btn");if(persist)persist.addEventListener("click",requestPersistentStorage);
 
  const setupVault=document.getElementById("vault-setup-form");
- if(setupVault)setupVault.addEventListener("submit",e=>{e.preventDefault();createVaultFromForm();});
+ if(setupVault)setupVault.addEventListener("submit",e=>{e.preventDefault();trackExitOperation(createVaultFromForm);});
  const changePassword=document.getElementById("vault-password-change-form");
- if(changePassword)changePassword.addEventListener("submit",e=>{e.preventDefault();changeVaultPasswordFromForm();});
+ if(changePassword)changePassword.addEventListener("submit",e=>{e.preventDefault();trackExitOperation(changeVaultPasswordFromForm);});
  const regen=document.getElementById("vault-recovery-change-form");
- if(regen)regen.addEventListener("submit",e=>{e.preventDefault();rotateRecoveryKey(document.getElementById("vault-recovery-current-password").value);});
+ if(regen)regen.addEventListener("submit",e=>{e.preventDefault();trackExitOperation(()=>rotateRecoveryKey(document.getElementById("vault-recovery-current-password").value));});
  const backup=document.getElementById("vault-backup-btn");
  if(backup)backup.addEventListener("click",()=>exportEncryptedVaultBackup().catch(err=>toast(err.message)));
  const lockSettings=document.getElementById("vault-lock-settings-btn");
@@ -1595,6 +1601,7 @@ function mergeStates(current,incoming){
 function importData(file){
  if(file.size>50*1024*1024){alert("ファイルが大きすぎます（上限50MB）。");return;}
  const reader=new FileReader();
+ exitOperations++;
  reader.onload=async()=>{
   const previousState=state,wasBlocked=storageBlocked;
   try{
@@ -1622,10 +1629,11 @@ function importData(file){
    alert(err.message==="unsupported future backup version"?
     "このバックアップは新しい形式です。このアプリの更新版で読み込んでください。":
     (err.message||"読み込みまたは保存に失敗しました。ファイル形式と保存領域を確認してください。"));
-  }
+  }finally{exitOperations--;}
  };
- reader.onerror=()=>alert("ファイルを読み込めませんでした。");
- reader.readAsText(file);
+ reader.onerror=()=>{exitOperations--;alert("ファイルを読み込めませんでした。");};
+ reader.onabort=()=>{exitOperations--;};
+ try{reader.readAsText(file);}catch(err){exitOperations--;alert("ファイルを読み込めませんでした。");}
 }
 async function requestPersistentStorage(){const el=document.getElementById("storage-usage");if(!navigator.storage?.persist){toast("このブラウザでは永続化要求に対応していません");return;}try{const granted=await navigator.storage.persist();toast(granted?"ブラウザに保存領域の保持が許可されました":"ブラウザは保存領域の保持を許可しませんでした");if(el)refreshStorageUsage();}catch(e){toast("保存領域の状態を確認できませんでした");}}
 async function refreshStorageUsage(){const el=document.getElementById("storage-usage");if(!el)return;if(!navigator.storage?.estimate){el.textContent="保存領域の使用量はこのブラウザでは確認できません。";return;}try{const q=await navigator.storage.estimate(),used=q.usage||0,quota=q.quota||0,fmt=n=>n>1048576?(n/1048576).toFixed(1)+" MB":(n/1024).toFixed(0)+" KB",pct=quota?Math.min(100,used/quota*100):0;el.innerHTML=`保存領域の推定使用量：${fmt(used)} / ${quota?fmt(quota):"不明"}<div class="storage-progress"><span style="width:${pct.toFixed(1)}%"></span></div>`;}catch(e){el.textContent="保存領域の使用量を取得できませんでした。";}}
@@ -1661,7 +1669,7 @@ function renderStorageBlocked(){
   <p class="tiny muted">この状態では新しい空の記録を保存しません。</p>
  </div>`;
  document.getElementById("retry-storage-btn").addEventListener("click",async()=>{
-  storageBlocked=false;await initializeStorage();
+  storageBlocked=false;await trackExitOperation(initializeStorage);
   if(storageBlocked){renderStorageBlocked();return;}
   document.querySelectorAll(".nav-btn").forEach(button=>{button.disabled=false;});
   render();
@@ -1686,10 +1694,47 @@ async function boot(){
 
 ["pointerdown","keydown","touchstart"].forEach(name=>document.addEventListener(name,noteVaultActivity,{passive:true,capture:true}));
 document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState==="visible"&&vaultEnabled&&vaultUnlocked){
+ if(!exitBusy&&document.visibilityState==="visible"&&vaultEnabled&&vaultUnlocked){
   if(Date.now()-lastVaultActivity>=AUTO_LOCK_MS)lockVault(true);else startVaultAutoLock();
  }
 });
 
-boot();
+// Exit: wait for persisted data, guard active editors/crypto, then close or show a safe fallback.
+async function trackExitOperation(operation){
+ exitOperations++;
+ try{return await operation();}finally{exitOperations--;}
+}
+async function exitArchive(){
+ const button=document.getElementById("exit-app-btn");
+ if(exitBusy||button.disabled)return;
+ if(recoveryPendingCode){toast("Recovery Keyを保管してから退出してください");return;}
+ if(document.getElementById("reading-form")){toast("編集中の記録を保存またはキャンセルしてから退出してください");return;}
+ if(exitOperations>0||document.querySelector("#main form button[type=submit]:disabled")){
+  toast("処理が完了してから退出してください");return;
+ }
+ if(!confirm("保存済みの記録は保持します。未保存の入力は破棄されます。退出しますか？"))return;
+ const app=document.querySelector(".app");
+ exitBusy=true;button.disabled=true;app.inert=true;clearTimeout(autoLockTimer);
+ let completed=false;
+ try{
+  await saveChain;
+  if(lastSaveFailed)throw new Error("保存を確認できません。退出を保留しました。");
+  if(vaultEnabled&&vaultUnlocked){
+   await lockVault(false);
+   if(vaultUnlocked)throw new Error("ボルトをロックできません。退出を保留しました。");
+  }
+  if(lastSaveFailed||pendingSaves>0)throw new Error("保存を確認できません。退出を保留しました。");
+  app.hidden=true;
+  const panel=document.getElementById("exit-screen");
+  panel.hidden=false;document.getElementById("exit-heading").focus();
+  completed=true;
+  try{window.close();}catch(err){console.warn("Window close unavailable:",err);}
+ }catch(err){toast(err.message||"退出できませんでした。");}
+ finally{
+  if(!completed){exitBusy=false;button.disabled=false;app.inert=false;if(vaultEnabled&&vaultUnlocked)startVaultAutoLock();}
+ }
+}
+document.getElementById("exit-app-btn").addEventListener("click",exitArchive);
+document.getElementById("restart-app-btn").addEventListener("click",()=>location.reload());
+boot().then(()=>{document.getElementById("exit-app-btn").disabled=false;}).catch(err=>{console.error(err);toast("初期化が完了しませんでした。画面を再読み込みしてください。");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".lightbox")?.remove();});
