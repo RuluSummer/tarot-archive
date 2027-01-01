@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17131d">
+<meta name="theme-color" content="#0b101b">
 <meta name="application-name" content="TAROT ARCHIVE">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>TAROT ARCHIVE · v3.3 Vault</title>
+<title>TAROT ARCHIVE · v3.4 Ashen Crown</title>
 <link rel="stylesheet" href="./assets/style.css">
+<link rel="stylesheet" href="./assets/ashen-crown.css">
 </head>
 <body>
 <div class="app">
 <header>
- <div class="brand"><div class="brand-mark">✦</div><div><h1>TAROT ARCHIVE</h1><p>YOUR PERSONAL DIVINATION JOURNAL</p></div></div>
+ <div class="brand"><div class="brand-mark">✦</div><div><h1>TAROT ARCHIVE</h1><p>ASHEN CROWN EDITION</p></div></div>
  <div class="header-actions">
   <span class="status" id="connection-status">端末内保存 · 同期なし</span>
   <span class="tiny muted" id="save-indicator" aria-live="polite">起動中</span>
@@ -42,6 +43,14 @@
   <div class="sidebar-note">カードの標準的な意味と、あなた自身の解釈を分けて蓄積します。</div>
  </aside>
  <main id="main"></main>
+ <aside class="queen-rail" aria-label="灰冠の女王">
+  <div class="queen-frame">
+   <div class="queen-halo" aria-hidden="true"></div>
+   <div class="queen-portrait"><img src="./assets/ashen-queen.webp" width="768" height="1152" alt="灰銀の王冠と黒い礼装をまとったルル・アストライア" decoding="async"></div>
+   <div class="queen-caption"><span class="queen-epithet">灰冠の女王</span><strong>RULU<br>ASTRAIA</strong></div>
+  </div>
+  <button class="queen-motion-toggle" id="queen-motion-toggle" type="button" aria-pressed="true">演出を停止</button>
+ </aside>
 </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -51,6 +60,7 @@
 <script src="./assets/cards-cups.js"></script>
 <script src="./assets/cards-swords.js"></script>
 <script src="./assets/cards-pentacles.js"></script>
-<script src="./assets/app.js"></script>
+<script src="./assets/app.js?v=34"></script>
+<script src="./assets/ashen-crown.js"></script>
 </body>
 </html>

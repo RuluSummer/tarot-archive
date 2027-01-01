@@ -105,8 +105,9 @@ function cardReadingText(c){
  return `${suitReading[c.suit]||""}${rankReading[c.rank]||""}正位置ではこの流れが素直に働き、逆位置では滞り・過剰・内向きの形で現れやすい。`;
 }
 
-const APP_VERSION="3.3";
+const APP_VERSION="3.4";
 const CHANGELOG=[
+ ["3.4","2027-01-01","灰冠の女王のアニメーション付き立ち絵、レスポンシブUI、オフライン更新の改善"],
  ["3.3","2027-01-01","UIの作り込み：星空背景、装飾コーナー、見出しの飾り罫、ホバーと画面遷移の演出"],
  ["3.2","2027-01-01","UIをダークゴシック調に刷新（黒基調・金と銀の装飾枠・ワインレッド）"],
  ["3.1","2027-01-01","ワンド・カップ・ペンタクルの色味再生成、カップのコート3枚をGPT版へ差し替え、死神を旧版へ復元。オフラインキャッシュを修正"],
@@ -1101,7 +1102,7 @@ function renderDashboard(){
  <div class="panel panel-pad"><div class="section-title"><h3>最近のリーディング</h3><button class="btn small" data-action="go-readings">すべて見る →</button></div>
  ${recent.length?`<div class="record-list">${recent.map(r=>`<div class="record"><div class="record-top"><div><div class="record-title">${esc(r.question||"質問未入力")}</div><div class="record-meta">${esc(r.date||"日付未登録")} · ${esc(r.theme||"テーマ未設定")} · ${r.cards.length}枚${(r.source||"").includes("確認用サンプル")?" · 確認用サンプル":""}</div></div><button class="btn small" data-open-reading="${esc(r.id)}">開く</button></div><div class="record-tags">${r.cards.slice(0,7).map(c=>`<span class="tag">${esc(cardMap[c.id]?.name||"不明なカード")}</span>`).join("")}</div></div>`).join("")}</div>`:`<div class="empty">まだリーディング記録がありません。最初の記録を追加できます。</div>`}
  </div><div class="panel panel-pad" style="margin-top:14px"><div class="section-title"><h3>カードライブラリ</h3><span class="tiny muted">標準意味 ＋ 個人解釈</span></div><p class="subtitle">カードを開くと、正位置・逆位置の意味、個人メモ、過去の出現記録を確認できます。</p><button class="btn gold" data-action="go-library">カードライブラリを開く →</button></div>
- <p class="footer-note">記録はこの端末内に保存されます。同期・暗号化は次期開発項目です。</p>`;
+ <p class="footer-note">記録はこの端末内に保存されます。暗号化ボルトは設定画面から有効にできます。端末間同期はありません。</p>`;
 }
 function tile(c){return `<button class="tarot-tile ${c.id===selectedCard?"selected":""}" data-select-card="${c.id}">${cardArt(c)}<span class="tile-name">${esc(c.name)}</span><span class="tile-type">${c.arcana}${c.suit?" · "+c.suit:""}</span></button>`}
 function renderLibrary(){
@@ -1513,7 +1514,7 @@ function bindViewEvents(){
  const backup=document.getElementById("vault-backup-btn");
  if(backup)backup.addEventListener("click",()=>exportEncryptedVaultBackup().catch(err=>toast(err.message)));
  const lockSettings=document.getElementById("vault-lock-settings-btn");
- if(lockSettings)lockSettings.addEventListener("click",lockVault);
+ if(lockSettings)lockSettings.addEventListener("click",()=>lockVault(false));
 
  if(document.getElementById("storage-usage"))refreshStorageUsage();
 }
@@ -1628,7 +1629,7 @@ function importData(file){
 }
 async function requestPersistentStorage(){const el=document.getElementById("storage-usage");if(!navigator.storage?.persist){toast("このブラウザでは永続化要求に対応していません");return;}try{const granted=await navigator.storage.persist();toast(granted?"ブラウザに保存領域の保持が許可されました":"ブラウザは保存領域の保持を許可しませんでした");if(el)refreshStorageUsage();}catch(e){toast("保存領域の状態を確認できませんでした");}}
 async function refreshStorageUsage(){const el=document.getElementById("storage-usage");if(!el)return;if(!navigator.storage?.estimate){el.textContent="保存領域の使用量はこのブラウザでは確認できません。";return;}try{const q=await navigator.storage.estimate(),used=q.usage||0,quota=q.quota||0,fmt=n=>n>1048576?(n/1048576).toFixed(1)+" MB":(n/1024).toFixed(0)+" KB",pct=quota?Math.min(100,used/quota*100):0;el.innerHTML=`保存領域の推定使用量：${fmt(used)} / ${quota?fmt(quota):"不明"}<div class="storage-progress"><span style="width:${pct.toFixed(1)}%"></span></div>`;}catch(e){el.textContent="保存領域の使用量を取得できませんでした。";}}
-document.getElementById("lock-vault-btn").addEventListener("click",lockVault);
+document.getElementById("lock-vault-btn").addEventListener("click",()=>lockVault(false));
 document.getElementById("export-btn").addEventListener("click",exportData);
 document.getElementById("import-btn").addEventListener("click",()=>document.getElementById("import-file").click());
 document.getElementById("csv-btn").addEventListener("click",exportCSV);
