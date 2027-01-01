@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>TAROT ARCHIVE · v3.5 Ashen Crown</title>
+<title>TAROT ARCHIVE · v3.6 Ashen Crown</title>
 <link rel="stylesheet" href="./assets/style.css">
-<link rel="stylesheet" href="./assets/ashen-crown.css?v=35">
+<link rel="stylesheet" href="./assets/ashen-crown.css?v=36">
 </head>
 <body>
 <div class="app">
@@ -47,30 +47,30 @@
  <aside class="queen-rail" aria-label="灰冠の女王">
   <div class="queen-frame"><div class="queen-stage">
    <div class="queen-scene is-active" data-scene="dashboard" aria-hidden="false">
-    <img class="queen-art" src="./assets/scenes/home.webp" width="512" height="768" alt="王冠と黒い礼装をまとった人物の全身" decoding="async">
+    <img class="queen-art" data-img="home" width="512" height="768" alt="王冠と黒い礼装をまとった人物の全身" decoding="async">
    </div>
    <div class="queen-scene" data-scene="library" aria-hidden="true">
-    <img class="queen-art" src="./assets/scenes/library-a.webp" width="512" height="768" alt="椅子に座り、テーブルのカードを並べ直す" decoding="async">
-    <img class="queen-art queen-keyframe" src="./assets/scenes/library-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+    <img class="queen-art" data-img="library-a" width="512" height="768" alt="椅子に座り、テーブルのカードを並べ直す" decoding="async">
+    <img class="queen-art queen-keyframe" data-img="library-b" width="512" height="768" alt="" aria-hidden="true" decoding="async">
    </div>
    <div class="queen-scene" data-scene="readings" aria-hidden="true">
-    <img class="queen-art" src="./assets/scenes/readings-a.webp" width="512" height="768" alt="椅子に座り、カードを引いて占う" decoding="async">
-    <img class="queen-art queen-keyframe" src="./assets/scenes/readings-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+    <img class="queen-art" data-img="readings-a" width="512" height="768" alt="椅子に座り、カードを引いて占う" decoding="async">
+    <img class="queen-art queen-keyframe" data-img="readings-b" width="512" height="768" alt="" aria-hidden="true" decoding="async">
    </div>
    <div class="queen-scene" data-scene="analytics" aria-hidden="true">
-    <img class="queen-art" src="./assets/scenes/analytics.webp" width="512" height="768" alt="記録を読み返す" decoding="async">
+    <img class="queen-art" data-img="analytics" width="512" height="768" alt="記録を読み返す" decoding="async">
    </div>
    <div class="queen-scene" data-scene="comparison" aria-hidden="true">
-    <img class="queen-art" src="./assets/scenes/comparison-a.webp" width="512" height="768" alt="二枚のカードを交互に見比べる" decoding="async">
-    <img class="queen-art queen-keyframe" src="./assets/scenes/comparison-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+    <img class="queen-art" data-img="comparison-a" width="512" height="768" alt="二枚のカードを交互に見比べる" decoding="async">
+    <img class="queen-art queen-keyframe" data-img="comparison-b" width="512" height="768" alt="" aria-hidden="true" decoding="async">
    </div>
    <div class="queen-scene" data-scene="guide" aria-hidden="true">
-    <img class="queen-art" src="./assets/scenes/guide-a.webp" width="512" height="768" alt="本を読み、ページをめくる" decoding="async">
-    <img class="queen-art queen-keyframe" src="./assets/scenes/guide-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+    <img class="queen-art" data-img="guide-a" width="512" height="768" alt="本を読み、ページをめくる" decoding="async">
+    <img class="queen-art queen-keyframe" data-img="guide-b" width="512" height="768" alt="" aria-hidden="true" decoding="async">
    </div>
    <div class="queen-scene" data-scene="about" aria-hidden="true">
-    <img class="queen-art" src="./assets/scenes/settings-a.webp" width="512" height="768" alt="椅子に座り直し、姿勢を整える" decoding="async">
-    <img class="queen-art queen-keyframe" src="./assets/scenes/settings-b.webp" width="512" height="768" alt="" aria-hidden="true" decoding="async">
+    <img class="queen-art" data-img="settings-a" width="512" height="768" alt="椅子に座り直し、姿勢を整える" decoding="async">
+    <img class="queen-art queen-keyframe" data-img="settings-b" width="512" height="768" alt="" aria-hidden="true" decoding="async">
    </div>
   </div></div>
   <button class="queen-motion-toggle" id="queen-motion-toggle" type="button" aria-pressed="true">演出を停止</button>
@@ -92,7 +92,8 @@
 <script src="./assets/cards-cups.js"></script>
 <script src="./assets/cards-swords.js"></script>
 <script src="./assets/cards-pentacles.js"></script>
-<script src="./assets/app.js?v=35"></script>
-<script src="./assets/ashen-crown.js?v=35"></script>
+<script src="./assets/app.js?v=36"></script>
+<script src="./assets/scenes-data.js"></script>
+<script src="./assets/ashen-crown.js?v=36"></script>
 </body>
 </html>
